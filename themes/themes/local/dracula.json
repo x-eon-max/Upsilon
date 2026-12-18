@@ -1,0 +1,150 @@
+{
+    "name": "Dracula",
+    "icons": "upsilon_light",
+    "colors": {
+        "PrimaryText": "f8f8f2",
+        "SecondaryText": "8d99c7",
+        "AccentText": "bd93f9",
+        "ApproximateSignText": "a6accd",
+        "ApproximateExpressionText": "a6accd",
+        "Background": {
+            "Hard": "282a36",
+            "Apps": "21222c",
+            "AppsSecondary": "343746"
+        },
+        "Toolbar": {
+            "": "6272a4",
+            "Text": "f8f8f2"
+        },
+        "ExpressionInput": {
+            "Background": "343746",
+            "Border": "44475a"
+        },
+        "Grid": {
+            "PrimaryLine": "44475a",
+            "SecondaryLine": "2e303e"
+        },
+        "Battery": {
+            "": "f8f8f2",
+            "InCharge": "50fa7b",
+            "Low": "ff5555"
+        },
+        "ScrollBar": {
+            "Foreground": "bd93f9",
+            "Background": "44475a"
+        },
+        "Control": {
+            "": "bd93f9",
+            "Enabled": "ff79c6",
+            "Disabled": "6272a4"
+        },
+        "Calculation": {
+            "BackgroundOdd": "21222c",
+            "BackgroundEven": "282a36",
+            "EmptyBox": "44475a",
+            "EmptyBoxNeeded": "bd93f9",
+            "TrigoAndComplexForeground": "ff5555"
+        },
+        "Code": {
+            "Background": "282a36",
+            "BackgroundSelected": "44475a",
+            "Text": "f8f8f2",
+            "Comment": "6272a4",
+            "Number": "bd93f9",
+            "Keyword": "ff79c6",
+            "Operator": "ff79c6",
+            "String": "f1fa8c",
+            "GutterViewBackground": "21222c"
+        },
+        "Probability": {
+            "Curve": "bd93f9",
+            "CellBorder": "343746",
+            "HistogramBar": "44475a"
+        },
+        "Statistics": {
+            "Box": "bd93f9",
+            "BoxVerticalLine": "44475a",
+            "Selected": "ff79c6",
+            "NotSelected": "343746"
+        },
+        "Graph": {
+            "Tangent": "8be9fd"
+        },
+        "SubMenu": {
+            "Background": "343746",
+            "Border": "21222c",
+            "Text": "f8f8f2"
+        },
+        "Toolbox": {
+            "HeaderBackground": "44475a",
+            "HeaderText": "f8f8f2",
+            "HeaderBorder": "44475a",
+            "Background": "282a36"
+        },
+        "List": {
+            "CellBackground": "282a36",
+            "CellBackgroundSelected": "44475a",
+            "CellBorder": "343746"
+        },
+        "Button": {
+            "Background": "343746",
+            "BackgroundSelected": "44475a",
+            "BackgroundSelectedHighContrast": "bd93f9",
+            "Border": "6272a4",
+            "RowBorder": "44475a",
+            "BorderOut": "21222c",
+            "Shadow": "191a21",
+            "Text": "f8f8f2"
+        },
+        "Tab": {
+            "Background": "343746",
+            "BackgroundSelected": "44475a",
+            "BackgroundActive": "21222c",
+            "BackgroundSelectedAndActive": "44475a",
+            "Text": "c7cbe0",
+            "TextActive": "f8f8f2"
+        },
+        "SubTab": {
+            "Background": "343746",
+            "BackgroundSelected": "44475a",
+            "Text": "f8f8f2"
+        },
+        "Banner": {
+            "FirstBackground": "44475a",
+            "FirstBorder": "44475a",
+            "FirstText": "f8f8f2",
+            "FirstVariantBackground": "44475a",
+            "FirstVariantBorder": "21222c",
+            "FirstVariantText": "f8f8f2",
+            "SecondBackground": "343746",
+            "SecondBorder": "21222c",
+            "SecondText": "f8f8f2"
+        },
+        "Home": {
+            "Background": "282a36",
+            "CellBackground": "282a36",
+            "CellBackgroundActive": "6272a4",
+            "CellText": "f8f8f2",
+            "CellTextActive": "ffffff",
+            "CellTextExternal": "8be9fd",
+            "CellTextExternalActive": "ffffff"
+        },
+        "Atom": {
+            "Unknown": "44475a",
+            "Text": "f8f8f2",
+            "AlkaliMetal": "ff5555",
+            "AlkaliEarthMetal": "ffb86c",
+            "Lanthanide": "50fa7b",
+            "Actinide": "2da854",
+            "TransitionMetal": "6272a4",
+            "PostTransitionMetal": "bd93f9",
+            "Metalloid": "f1fa8c",
+            "Halogen": "8be9fd",
+            "ReactiveNonmetal": "ff79c6",
+            "NobleGas": "4f9da6",
+            "TableLines": "44475a",
+            "Highlight": "f8f8f2",
+            "Background": "21222c"
+        }
+    }
+}

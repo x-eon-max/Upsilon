@@ -14,6 +14,8 @@
 #include "sub_menu/preferences_controller.h"
 #include "sub_menu/external_controller.h"
 #include "sub_menu/brightness_controller.h"
+#include "sub_menu/theme_controller.h"
+#include "sub_menu/led_controller.h"
 
 namespace Settings {
 
@@ -51,6 +53,8 @@ public:
   int typeAtLocation(int i, int j) override;
   void willDisplayCellForIndex(HighlightCell * cell, int index) override;
   void viewWillAppear() override;
+  static void setReopenThemeMenu(bool reopen) { s_reopenThemeMenu = reopen; }
+  static void setReopenCustomThemeMenu(bool reopen) { s_reopenCustomThemeMenu = reopen; }
   TELEMETRY_ID("");
 private:
   constexpr static int k_indexOfMathOptionsChildren = 0;
@@ -69,12 +73,19 @@ private:
   StackViewController * stackController() const;
   I18n::Message promptMessage() const;
   bool hasPrompt() const { return promptMessage() != I18n::Message::Default; }
+  static int indexOfThemeRow();
+  static bool s_reopenThemeMenu;
+  static bool s_reopenCustomThemeMenu;
   constexpr static int k_numberOfSimpleChevronCells = 10;
   MessageTableCellWithChevronAndMessage m_cells[k_numberOfSimpleChevronCells];
+  MessageTableCellWithChevronAndBuffer m_themeCell;
+  MessageTableCellWithSwitch m_animationsCell;
   MessageTableCellWithSwitch m_popUpCell;
   SelectableTableView m_selectableTableView;
   MathOptionsController m_mathOptionsController;
   BrightnessController m_brightnessController;
+  ThemeController m_themeController;
+  LedController m_ledController;
   LocalizationController m_localizationController;
   AccessibilityController m_accessibilityController;
   DateTimeController m_dateTimeController;

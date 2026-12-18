@@ -1,6 +1,7 @@
 #include <escher/nested_menu_controller.h>
 #include <escher/container.h>
 #include <escher/metric.h>
+#include <escher/window.h>
 #include <assert.h>
 #include <string.h>
 
@@ -169,6 +170,9 @@ bool NestedMenuController::selectSubMenu(int selectedRow) {
   m_stack.push(selectedRow, m_selectableTableView.contentOffset().y());
   m_listController.setFirstSelectedRow(0);
   Container::activeApp()->setFirstResponder(&m_listController);
+  if (const Window * w = m_selectableTableView.window()) {
+    const_cast<Window *>(w)->scheduleTransition(&m_selectableTableView, Window::Transition::SlideLeft);
+  }
   return true;
 }
 
@@ -179,5 +183,8 @@ bool NestedMenuController::returnToPreviousMenu() {
   KDPoint scroll = m_selectableTableView.contentOffset();
   m_selectableTableView.setContentOffset(KDPoint(scroll.x(), state.verticalScroll()));
   Container::activeApp()->setFirstResponder(&m_listController);
+  if (const Window * w = m_selectableTableView.window()) {
+    const_cast<Window *>(w)->scheduleTransition(&m_selectableTableView, Window::Transition::SlideRight);
+  }
   return true;
 }

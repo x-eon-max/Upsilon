@@ -1,0 +1,6 @@
+InequationsApp = "Inecuaciones"
+InequationsAppCapital = "INECUACIONES"
+InequationsInputTitle = "Introducir inecuación"
+InequationsResultTitle = "Soluciones"
+InequationsSolveButton = "Resolver inecuación"
+InequationsExamplesTitle = "Ejemplos rápidos"

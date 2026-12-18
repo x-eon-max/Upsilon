@@ -1,4 +1,5 @@
 #include "haptics.h"
+#include "framebuffer.h"
 #include "journal.h"
 #include "platform.h"
 #include "random.h"
@@ -82,6 +83,7 @@ int main(int argc, char * argv[]) {
   if (stateFile) {
     StateFile::load(stateFile);
   }
+  const char * screenshotPath = args.pop("--screenshot");
 #endif
 
   if (help) {
@@ -107,10 +109,20 @@ int main(int argc, char * argv[]) {
     Window::init(screen_only, fullscreen, unresizable);
     Haptics::init();
   }
+#if ION_SIMULATOR_FILES
+  if (headless && screenshotPath) {
+    Framebuffer::setActive(true);
+  }
+#endif
   if (!volatile_storage) {
     Ion::Simulator::StoreScript::loadPython(&args);
   }
   ion_main(args.argc(), args.argv());
+#if ION_SIMULATOR_FILES
+  if (screenshotPath) {
+    Platform::saveImage(Framebuffer::address(), Ion::Display::Width, Ion::Display::Height, screenshotPath);
+  }
+#endif
   if (!headless) {
     Haptics::shutdown();
     Window::quit();

@@ -97,7 +97,7 @@ SDL_SFLAGS += -DSDL_ASSERT_LEVEL=0
 endif
 
 # Ignore warnings from external sources
-SDL_SFLAGS += -w
+SDL_SFLAGS += -w -Wno-incompatible-pointer-types
 
 include ion/src/simulator/external/config.$(TARGET).mak
 

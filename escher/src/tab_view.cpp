@@ -1,5 +1,6 @@
 #include <escher/tab_view.h>
 #include <escher/tab_view_controller.h>
+#include <escher/window.h>
 extern "C" {
 #include <assert.h>
 }
@@ -36,11 +37,21 @@ void TabView::setActiveIndex(int index) {
   if (m_activeTabIndex == index) {
     return;
   }
+  int previousIndex = m_activeTabIndex;
   if (m_activeTabIndex >= 0) {
     m_cells[m_activeTabIndex].setActive(false);
   }
   m_activeTabIndex = index;
   m_cells[m_activeTabIndex].setActive(true);
+  if (previousIndex >= 0 && index >= 0 && Window::animationsEnabled()) {
+    if (const Window * w = window()) {
+      KDRect fromRect = m_cells[previousIndex].absoluteVisibleFrame();
+      KDRect toRect = m_cells[index].absoluteVisibleFrame();
+      if (!fromRect.isEmpty() && !toRect.isEmpty()) {
+        const_cast<Window *>(w)->scheduleTabIndicatorAnimation(this, fromRect, toRect);
+      }
+    }
+  }
 }
 
 void TabView::setSelectedIndex(int index) {
@@ -48,12 +59,22 @@ void TabView::setSelectedIndex(int index) {
   if (m_selectedTabIndex == index) {
     return;
   }
+  int previousIndex = m_selectedTabIndex;
   if (m_selectedTabIndex >= 0) {
     m_cells[m_selectedTabIndex].setSelected(false);
   }
   m_selectedTabIndex = index;
   if (m_selectedTabIndex >= 0) {
     m_cells[m_selectedTabIndex].setSelected(true);
+    if (previousIndex >= 0 && Window::animationsEnabled()) {
+      if (const Window * w = window()) {
+        KDRect fromRect = m_cells[previousIndex].absoluteVisibleFrame();
+        KDRect toRect = m_cells[index].absoluteVisibleFrame();
+        if (!fromRect.isEmpty() && !toRect.isEmpty()) {
+          const_cast<Window *>(w)->scheduleTabIndicatorAnimation(this, fromRect, toRect);
+        }
+      }
+    }
   }
 }
 

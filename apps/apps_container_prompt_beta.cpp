@@ -18,7 +18,7 @@ KDColor AppsContainer::k_promptFGColors[] = {
   KDColorWhite,
   KDColorBlack,
   KDColorBlack,
-  Palette::AccentText};
+  KDColor::RGB24(0x00857f)};
 
 KDColor AppsContainer::k_promptBGColors[] = {
     KDColorWhite,

@@ -9,6 +9,83 @@
 
 > Don't understand French ? Speak English ? here's the [english README](./README.md) !
 
+---
+
+## Fork Upsilon N0120 (STM32H725 / LibreCalc)
+
+Ce dépôt est un **fork modifié d'[Upsilon](https://github.com/UpsilonNumworks/Upsilon)** ajoutant le portage complet pour la **NumWorks N0120** sous bootloader **LibreCalc**, ainsi que de nouvelles fonctionnalités :
+
+- **Portage NumWorks N0120** (`MODEL=n0120`, 540 MHz VOS0, dual-slot Slot A & Slot B, apps externes préservées)
+- **8 thèmes dynamiques à chaud** + **5 packs d'icônes dynamiques** + **Créateur de thème personnalisé** avec **Color Picker HSV 2D**
+- **Animations UI fluides style Android** (60 fps VSync, transitions de menus/apps/onglets/modales, scroll fluide, focus glissant)
+- **Outils LED RGB** (Couleur fixe, Respiration, Cycle fluide arc-en-ciel, vitesse & intensité, PWM 256 pas)
+- **Nouvelle application `Inéquations`** (1er/2nd degré exact + analyse générale, droite graduée visuelle & tableau de signes, compatible Mode Examen)
+- **Simulateur Linux natif** (x86_64 et ARM64 / GCC 15, option `--screenshot`)
+
+> Voir le journal complet des modifications dans **[CHANGELOG.md](./CHANGELOG.md)**.
+
+### Guide rapide N0120 : Unlock (Numhax), Compilation et Flash (`dfu-util`)
+
+> ⚠️ **Avertissement** : déverrouiller une calculatrice et flasher un firmware modifié comporte un risque matériel, annule la garantie et peut ne pas être autorisé lors d'examens officiels. Effectuez toujours une sauvegarde complète avant toute modification.
+
+#### 1. Déverrouiller la N0120 avec Numhax et installer LibreCalc
+
+Les NumWorks **N0120** récentes possèdent un bootloader verrouillé qui empêche le flash direct d'OS tiers. Avant de flasher ce fork :
+
+1. **Déverrouillez la N0120 avec `Numhax`** (ou un exploit compatible N0120 tel que [Librehax](https://librehax.andrei1010.dev/) / [Wirehax](https://github.com/NumCrack/Wirehax)) afin d'installer le bootloader **[LibreCalc](https://github.com/NumCrack/LibreCalc)** dans la Flash interne.
+2. Une fois LibreCalc installé, appuyez sur le bouton **RESET** au dos de la calculatrice : le menu de démarrage LibreCalc s'affiche (`Boot slot A`, `Boot slot B`, `DFU`).
+3. **Sauvegarde fortement recommandée** (en mode **DFU** dans LibreCalc) :
+   ```bash
+   mkdir -p ~/backup-n0120 && cd ~/backup-n0120
+   for i in $(seq 0 15); do
+     dfu-util -d 0483:a291 -a 0 -s $(printf '0x%08X' $((0x90000000 + i * 524288))):524288 -U ext_$i.bin
+   done
+   ```
+
+#### 2. Compiler depuis les sources (Build)
+
+Installez d'abord les dépendances (Debian / Ubuntu) :
+```bash
+sudo apt-get install build-essential git python3 dfu-util \
+  gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi \
+  libfreetype6-dev libpng-dev libjpeg-dev pkg-config libsdl2-dev
+```
+
+Clonez ce fork avec ses sous-modules puis compilez :
+```bash
+git clone --recursive https://github.com/x-eon-max/Upsilon.git Upsilon
+cd Upsilon
+
+# Compiler les firmwares N0120 (Slot A et Slot B)
+make MODEL=n0120 -j$(nproc) epsilon.A.dfu epsilon.A.bin epsilon.B.dfu epsilon.B.bin
+
+# (Optionnel) Compiler le simulateur Linux natif
+make PLATFORM=simulator -j$(nproc) epsilon.bin
+./output/release/simulator/linux/epsilon.bin --language fr
+```
+
+#### 3. Flasher sur la N0120 avec `dfu-util`
+
+1. Branchez la calculatrice en USB-C, appuyez sur **RESET** au dos, sélectionnez **DFU** puis validez avec **OK**.
+2. Vérifiez que la calculatrice est détectée (`0483:a291`) :
+   ```bash
+   dfu-util -l
+   ```
+3. Flashez le slot souhaité :
+   - **Slot A (`0x90000000` — préserve les applications externes à `0x90200000`)** :
+     ```bash
+     dfu-util -d 0483:a291 -a 0 -D output/release/device/n0120/epsilon.A.dfu
+     ```
+     *(ou en `.bin` : `dfu-util -d 0483:a291 -a 0 -s 0x90000000:leave -D output/release/device/n0120/epsilon.A.bin`)*
+   - **Slot B / Slot 2 (`0x90400000` — idéal pour dual-boot sans toucher au Slot A)** :
+     ```bash
+     dfu-util -d 0483:a291 -a 0 -D output/release/device/n0120/epsilon.B.dfu
+     ```
+     *(ou en `.bin` : `dfu-util -d 0483:a291 -a 0 -s 0x90400000:leave -D output/release/device/n0120/epsilon.B.bin`)*
+4. Une fois `Download done` affiché, appuyez sur **Retour** puis choisissez **Boot slot A** ou **Boot slot B**.
+
+---
+
 ## À propos
 
 Upsilon est un fork d'Omega, un fork d'Epsilon, l'OS de NumWorks tournant sur les calculatrices du même nom, qui apporte beaucoup de fonctionnalités en plus, mais qui fut archivé et fermé pour des raisons légales après un changement de politique de NumWorks. Upsilon est fait pour ceux qui aimeraient voir un futur pour les OS créés par les utilisateurs pour NumWorks, même après l'arrêt du projet initial.

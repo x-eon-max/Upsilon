@@ -18,13 +18,19 @@ ion_src += $(addprefix ion/src/simulator/linux/, \
 SFLAGS += $(shell pkg-config libpng libjpeg --cflags)
 LDFLAGS += $(shell pkg-config libpng libjpeg --libs)
 
+ifeq ($(shell uname -m),aarch64)
+COLLECT_REGISTERS_SRC = collect_registers_arm64.s
+else
+COLLECT_REGISTERS_SRC = collect_registers_x86_64.s
+endif
+
 ion_src += $(addprefix ion/src/simulator/shared/, \
   dummy/haptics_enabled.cpp \
   dummy/keyboard_callback.cpp \
   dummy/window_callback.cpp \
   actions.cpp \
   clipboard_helper.cpp \
-  collect_registers_x86_64.s \
+  $(COLLECT_REGISTERS_SRC) \
   collect_registers.cpp \
   haptics.cpp \
   journal.cpp \

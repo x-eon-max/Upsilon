@@ -11,6 +11,12 @@ void ShiftAlphaLockView::drawRect(KDContext * ctx, KDRect rect) const {
   ctx->fillRect(bounds(), Palette::Toolbar);
 }
 
+void ShiftAlphaLockView::refreshTheme() {
+  m_shiftAlphaView.setTextColor(Palette::ToolbarText);
+  m_shiftAlphaView.setBackgroundColor(Palette::Toolbar);
+  markRectAsDirty(bounds());
+}
+
 bool ShiftAlphaLockView::setStatus(Ion::Events::ShiftAlphaStatus status) {
   if (status != m_status) {
     m_status = status;

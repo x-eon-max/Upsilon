@@ -1,0 +1,6 @@
+InequationsApp = "Egyenlőtlenség"
+InequationsAppCapital = "EGYENLŐTLENSÉG"
+InequationsInputTitle = "Egyenlőtlenség megadása"
+InequationsResultTitle = "Megoldások"
+InequationsSolveButton = "Megoldás"
+InequationsExamplesTitle = "Gyors példák"

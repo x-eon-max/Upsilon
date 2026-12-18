@@ -1,10 +1,12 @@
 # Makefile belows should augment $(ion_device_src)
+ifneq ($(MODEL),n0120)
 include ion/src/device/shared/Makefile
 include ion/src/device/bench/Makefile
 include ion/src/device/flasher/Makefile
+endif
 include ion/src/device/$(MODEL)/Makefile
 
-$(call object_for,ion/src/device/n0100/platform_info.cpp ion/src/device/n0110/platform_info.cpp ion/src/device/n0110-bootloader/platform_info.cpp): SFLAGS += -DHEADER_SECTION="__attribute__((section(\".header\")))"
+$(call object_for,ion/src/device/n0100/platform_info.cpp ion/src/device/n0110/platform_info.cpp ion/src/device/n0110-bootloader/platform_info.cpp ion/src/device/n0120/platform_info.cpp): SFLAGS += -DHEADER_SECTION="__attribute__((section(\".header\")))"
 
 ifeq ($(EPSILON_TELEMETRY),1)
 ion_src += ion/src/shared/telemetry_console.cpp

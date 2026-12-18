@@ -1,5 +1,6 @@
 #include <escher/modal_view_controller.h>
 #include <escher/container.h>
+#include <escher/window.h>
 #include <assert.h>
 
 ModalViewController::ContentView::ContentView() :
@@ -126,6 +127,9 @@ void ModalViewController::displayModalViewController(ViewController * vc, float 
   m_contentView.presentModalView(vc->view(), verticalAlignment, horizontalAlignment, topMargin, leftMargin, bottomMargin, rightMargin);
   m_currentModalViewController->viewWillAppear();
   Container::activeApp()->setFirstResponder(vc);
+  if (const Window * w = m_contentView.window()) {
+    const_cast<Window *>(w)->scheduleTransition(vc->view(), Window::Transition::ModalSlideUp);
+  }
 }
 
 void ModalViewController::reloadModalViewController() {
@@ -133,6 +137,9 @@ void ModalViewController::reloadModalViewController() {
 }
 
 void ModalViewController::dismissModalViewController(bool willExitApp) {
+  if (const Window * w = m_contentView.window()) {
+    const_cast<Window *>(w)->cancelTransition();
+  }
   m_currentModalViewController->viewDidDisappear();
   if (!willExitApp) {
     Container::activeApp()->setFirstResponder(m_previousResponder);

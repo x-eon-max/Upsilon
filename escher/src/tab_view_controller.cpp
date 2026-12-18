@@ -4,6 +4,7 @@ extern "C" {
 #include <escher/tab_view_controller.h>
 #include <escher/metric.h>
 #include <escher/container.h>
+#include <escher/window.h>
 
 TabViewController::ContentView::ContentView() :
   View(),
@@ -108,16 +109,26 @@ bool TabViewController::handleEvent(Ion::Events::Event event) {
 
 void TabViewController::setActiveTab(int8_t i) {
   assert(i >= 0 && i < m_numberOfChildren);
+  int8_t previousTab = m_dataSource->activeTab();
   ViewController * activeVC = m_children[i];
-  if (i != m_dataSource->activeTab()) {
+  if (i != previousTab) {
     m_view.setActiveView(activeVC->view());
     m_children[i]->viewWillAppear();
     m_view.m_tabView.setActiveIndex(i);
   }
   Container::activeApp()->setFirstResponder(activeVC);
-  if (i  != m_dataSource->activeTab()) {
-    m_children[m_dataSource->activeTab()]->viewDidDisappear();
+  if (i != previousTab) {
+    if (previousTab >= 0) {
+      m_children[previousTab]->viewDidDisappear();
+    }
     m_dataSource->setActiveTab(i);
+    if (previousTab >= 0) {
+      if (const Window * w = m_view.window()) {
+        const_cast<Window *>(w)->scheduleTransition(
+          activeVC->view(),
+          i > previousTab ? Window::Transition::SlideLeft : Window::Transition::SlideRight);
+      }
+    }
   }
 }
 

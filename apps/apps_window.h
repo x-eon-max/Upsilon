@@ -13,6 +13,7 @@ public:
   bool updateIsChargingState();
   bool updatePluggedState();
   void refreshPreferences();
+  void refreshTheme();
   void reloadTitleBarView();
   bool updateAlphaLock();
   void hideTitleBarView(bool hide);

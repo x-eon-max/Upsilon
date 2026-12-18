@@ -1,6 +1,8 @@
 #include "main_controller.h"
 #include "../global_preferences.h"
 #include <apps/i18n.h>
+#include <escher/palette.h>
+#include <escher/custom_theme.h>
 #include <assert.h>
 #include <ion/backlight.h>
 
@@ -30,12 +32,19 @@ constexpr SettingsMessageTree s_modelFontChildren[2] = {SettingsMessageTree(I18n
 
 constexpr SettingsMessageTree s_modelAboutChildren[10] = {SettingsMessageTree(I18n::Message::Username), SettingsMessageTree(I18n::Message::UpsilonVersion), SettingsMessageTree(I18n::Message::OmegaVersion), SettingsMessageTree(I18n::Message::SoftwareVersion), SettingsMessageTree(I18n::Message::MicroPythonVersion), SettingsMessageTree(I18n::Message::Battery), SettingsMessageTree(I18n::Message::MemUse), SettingsMessageTree(I18n::Message::SerialNumber), SettingsMessageTree(I18n::Message::FccId), SettingsMessageTree(I18n::Message::Contributors, s_contributorsChildren)};
 
+bool MainController::s_reopenThemeMenu = false;
+bool MainController::s_reopenCustomThemeMenu = false;
+
 MainController::MainController(Responder * parentResponder, InputEventHandlerDelegate * inputEventHandlerDelegate) :
   ViewController(parentResponder),
+  m_themeCell(KDFont::LargeFont, KDFont::SmallFont),
+  m_animationsCell(I18n::Message::Default, KDFont::LargeFont),
   m_popUpCell(I18n::Message::Default, KDFont::LargeFont),
   m_selectableTableView(this),
   m_mathOptionsController(this, inputEventHandlerDelegate),
   m_brightnessController(this, inputEventHandlerDelegate),
+  m_themeController(this),
+  m_ledController(this),
   m_localizationController(this, Metric::CommonTopMargin, LocalizationController::Mode::Language),
   m_accessibilityController(this),
   m_dateTimeController(this),
@@ -54,7 +63,30 @@ View * MainController::view() {
   return &m_selectableTableView;
 }
 
+int MainController::indexOfThemeRow() {
+  int count = model()->numberOfChildren();
+  for (int i = 0; i < count; i++) {
+    if (model()->childAtIndex(i)->label() == I18n::Message::Theme) {
+      return i;
+    }
+  }
+  return 0;
+}
+
 void MainController::didBecomeFirstResponder() {
+  if (s_reopenThemeMenu || s_reopenCustomThemeMenu) {
+    bool openCustom = s_reopenCustomThemeMenu;
+    s_reopenThemeMenu = false;
+    s_reopenCustomThemeMenu = false;
+    int themeRow = indexOfThemeRow();
+    selectCellAtLocation(0, themeRow);
+    m_themeController.setMessageTreeModel(model()->childAtIndex(themeRow));
+    stackController()->push(&m_themeController);
+    if (openCustom) {
+      stackController()->push(m_themeController.customThemeController());
+    }
+    return;
+  }
   if (selectedRow() < 0) {
     selectCellAtLocation(0, 0);
   }
@@ -76,6 +108,30 @@ bool MainController::handleEvent(Ion::Events::Event event) {
       if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
         m_localizationController.setMode(model()->childAtIndex(selectedRow())->label() == I18n::Message::Language ? LocalizationController::Mode::Language : LocalizationController::Mode::Country);
         stackController()->push(&m_localizationController);
+        return true;
+      }
+      return false;
+    }
+    if (model()->childAtIndex(selectedRow())->label() == I18n::Message::Theme) {
+      if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
+        m_themeController.setMessageTreeModel(model()->childAtIndex(selectedRow()));
+        stackController()->push(&m_themeController);
+        return true;
+      }
+      return false;
+    }
+    if (model()->childAtIndex(selectedRow())->label() == I18n::Message::Animations) {
+      if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
+        globalPreferences->setAnimations(!globalPreferences->animations());
+        m_selectableTableView.reloadCellAtLocation(m_selectableTableView.selectedColumn(), m_selectableTableView.selectedRow());
+        return true;
+      }
+      return false;
+    }
+    if (model()->childAtIndex(selectedRow())->label() == I18n::Message::LedSettings) {
+      if (event == Ion::Events::OK || event == Ion::Events::EXE || event == Ion::Events::Right) {
+        m_ledController.setMessageTreeModel(model()->childAtIndex(selectedRow()));
+        stackController()->push(&m_ledController);
         return true;
       }
       return false;
@@ -141,6 +197,14 @@ HighlightCell * MainController::reusableCell(int index, int type) {
     assert(index < k_numberOfSimpleChevronCells);
     return &m_cells[index];
   }
+  if (type == 3) {
+    assert(index == 0);
+    return &m_themeCell;
+  }
+  if (type == 4) {
+    assert(index == 0);
+    return &m_animationsCell;
+  }
   assert(index == 0);
   assert(type == 2);
   return &m_popUpCell;
@@ -160,12 +224,32 @@ int MainController::typeAtLocation(int i, int j) {
   if (model()->childAtIndex(j)->label() == I18n::Message::UpdatePopUp || model()->childAtIndex(j)->label() == I18n::Message::BetaPopUp) {
     return 2;
   }
+  if (model()->childAtIndex(j)->label() == I18n::Message::Theme) {
+    return 3;
+  }
+  if (model()->childAtIndex(j)->label() == I18n::Message::Animations) {
+    return 4;
+  }
   return 0;
 }
 
 void MainController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   GlobalPreferences * globalPreferences = GlobalPreferences::sharedGlobalPreferences();
   I18n::Message title = model()->childAtIndex(index)->label();
+  if (title == I18n::Message::Theme) {
+    MessageTableCellWithChevronAndBuffer * myThemeCell = static_cast<MessageTableCellWithChevronAndBuffer *>(cell);
+    myThemeCell->setMessage(title);
+    myThemeCell->setAccessoryText(
+      CustomTheme::isActive() ? I18n::translate(I18n::Message::CustomTheme) : Palette::themeNameAtIndex(Palette::currentThemeIndex()));
+    return;
+  }
+  if (title == I18n::Message::Animations) {
+    MessageTableCellWithSwitch * mySwitchCell = static_cast<MessageTableCellWithSwitch *>(cell);
+    mySwitchCell->setMessage(title);
+    SwitchView * mySwitch = static_cast<SwitchView *>(mySwitchCell->accessoryView());
+    mySwitch->setState(globalPreferences->animations());
+    return;
+  }
   if (model()->childAtIndex(index)->label() == I18n::Message::Brightness) {
     MessageTableCellWithGaugeWithSeparator * myGaugeCell = (MessageTableCellWithGaugeWithSeparator *)cell;
     myGaugeCell->setMessage(title);
@@ -175,6 +259,10 @@ void MainController::willDisplayCellForIndex(HighlightCell * cell, int index) {
   }
   MessageTableCell<> * myCell = (MessageTableCell<> *)cell;
   myCell->setMessage(title);
+  if (model()->childAtIndex(index)->label() == I18n::Message::LedSettings) {
+    static_cast<MessageTableCellWithChevronAndMessage *>(cell)->setSubtitle(LedController::messageForMode(LedEffect::mode()));
+    return;
+  }
   if (model()->childAtIndex(index)->label() == I18n::Message::Language) {
     int index = (int)(globalPreferences->language());
     static_cast<MessageTableCellWithChevronAndMessage *>(cell)->setSubtitle(I18n::LanguageNames[index]);

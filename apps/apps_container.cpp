@@ -2,6 +2,7 @@
 #include "apps_container_storage.h"
 #include "global_preferences.h"
 #include "exam_mode_configuration.h"
+#include <escher/led_effect.h>
 #include <ion.h>
 #include <poincare/init.h>
 #include <poincare/exception_checkpoint.h>
@@ -46,6 +47,8 @@ AppsContainer::AppsContainer() :
   m_onBoardingSnapshot(),
   m_hardwareTestSnapshot(),
   m_usbConnectedSnapshot(),
+  m_pendingThemeReload(false),
+  m_suppressNextTransition(false),
   m_startAppSnapshot()
 {
   m_emptyBatteryWindow.setFrame(KDRect(0, 0, Ion::Display::Width, Ion::Display::Height), false);
@@ -135,11 +138,17 @@ void AppsContainer::suspend(bool checkIfOnOffKeyReleased) {
   if (promptController() != nullptr && s_activeApp->snapshot()!= onBoardingAppSnapshot() && s_activeApp->snapshot() != hardwareTestAppSnapshot() && globalPreferences->showPopUp()) {
     s_activeApp->displayModalViewController(promptController(), 0.f, 0.f);
   }
+  if (!globalPreferences->isInExamMode() && LedEffect::mode() != LedEffect::Mode::Auto) {
+    Ion::LED::setColor(KDColorBlack);
+  }
   Ion::Power::suspend(checkIfOnOffKeyReleased);
   /* Ion::Power::suspend() completely shuts down the LCD controller. Therefore
    * the frame memory is lost. That's why we need to force a window redraw
    * upon wakeup, otherwise the screen is filled with noise. */
   Ion::Backlight::setBrightness(globalPreferences->brightnessLevel());
+  if (!globalPreferences->isInExamMode()) {
+    LedEffect::applyNow();
+  }
   m_backlightDimmingTimer.reset();
   window()->redraw(true);
 }
@@ -149,7 +158,9 @@ bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
   bool didProcessEvent = false;
 
   if (event == Ion::Events::USBEnumeration || event == Ion::Events::USBPlug || event == Ion::Events::BatteryCharging) {
-    Ion::LED::updateColorWithPlugAndCharge();
+    if (LedEffect::mode() == LedEffect::Mode::Auto || GlobalPreferences::sharedGlobalPreferences()->isInExamMode()) {
+      Ion::LED::updateColorWithPlugAndCharge();
+    }
   }
   if (event == Ion::Events::USBEnumeration) {
     if (Ion::USB::isPlugged()) {
@@ -224,6 +235,9 @@ bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
 
   if (!didProcessEvent) {
     didProcessEvent = processEvent(event);
+  }
+  if (m_pendingThemeReload) {
+    applyThemeReload();
   }
   if (event.isKeyboardEvent()) {
     m_backlightDimmingTimer.reset();
@@ -312,7 +326,30 @@ bool AppsContainer::processEvent(Ion::Events::Event event) {
   return false;
 }
 
+void AppsContainer::applyThemeReload() {
+  m_pendingThemeReload = false;
+  m_window.refreshTheme();
+  m_mathToolbox.~MathToolbox();
+  new (&m_mathToolbox) MathToolbox();
+  m_variableBoxController.~MathVariableBoxController();
+  new (&m_variableBoxController) MathVariableBoxController();
+  m_examPopUpController.~ExamPopUpController();
+  new (&m_examPopUpController) ExamPopUpController(this);
+  App::Snapshot * activeSnapshot = s_activeApp ? s_activeApp->snapshot() : nullptr;
+  if (activeSnapshot) {
+    int savedLastAppIndex = m_lastAppIndex;
+    m_suppressNextTransition = true;
+    Container::switchTo(nullptr);
+    switchTo(activeSnapshot);
+    m_suppressNextTransition = false;
+    m_lastAppIndex = savedLastAppIndex;
+  }
+  m_window.cancelTransition();
+  m_window.redraw(true);
+}
+
 bool AppsContainer::switchTo(App::Snapshot * snapshot) {
+  App::Snapshot * previousSnapshot = s_activeApp ? s_activeApp->snapshot() : nullptr;
   // Get app index of the snapshot
   int m_appIndexToSwitch = appIndexFromSnapshot(snapshot);
   // If the app is home, skip app index saving
@@ -332,6 +369,22 @@ bool AppsContainer::switchTo(App::Snapshot * snapshot) {
   }
   if (snapshot) {
     m_window.setTitle(snapshot->descriptor()->upperName());
+  }
+  bool canAnimate = !m_suppressNextTransition &&
+    previousSnapshot != nullptr &&
+    snapshot != nullptr &&
+    snapshot != previousSnapshot &&
+    snapshot != usbConnectedAppSnapshot() &&
+    snapshot != hardwareTestAppSnapshot() &&
+    snapshot != onBoardingAppSnapshot() &&
+    previousSnapshot != usbConnectedAppSnapshot() &&
+    previousSnapshot != hardwareTestAppSnapshot() &&
+    previousSnapshot != onBoardingAppSnapshot();
+  if (canAnimate) {
+    m_window.scheduleContentTransition(
+      snapshot == homeAppSnapshot() ? Window::Transition::SlideDown : Window::Transition::SlideUp);
+  } else {
+    m_window.cancelTransition();
   }
   return Container::switchTo(snapshot);
 }
@@ -468,6 +521,7 @@ void AppsContainer::redrawWindow(bool force) {
 
 void AppsContainer::activateExamMode(GlobalPreferences::ExamMode examMode) {
   assert(examMode != GlobalPreferences::ExamMode::Off && examMode != GlobalPreferences::ExamMode::Unknown);
+  LedEffect::setSuspended(true);
   reset();
   Ion::LED::setColor(KDColorRed);
   /* The Dutch exam mode LED is supposed to be orange but we can only make
@@ -482,6 +536,7 @@ void AppsContainer::activateExamMode(GlobalPreferences::ExamMode examMode) {
 }
 
 void AppsContainer::examDeactivatingPopUpIsDismissed() {
+  LedEffect::setSuspended(false);
   if (Ion::USB::isPlugged()) {
     Ion::USB::enable();
   }

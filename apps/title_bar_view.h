@@ -17,6 +17,7 @@ public:
   bool setIsPlugged(bool isPlugged);
   bool setShiftAlphaLockStatus(Ion::Events::ShiftAlphaStatus status);
   void refreshPreferences();
+  void refreshTheme();
   void reload();
 private:
   constexpr static KDCoordinate k_alphaRightMargin = 5;

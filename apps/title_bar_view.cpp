@@ -171,6 +171,18 @@ void TitleBarView::refreshPreferences() {
   layoutSubviews();
 }
 
+void TitleBarView::refreshTheme() {
+  m_titleView.setTextColor(Palette::ToolbarText);
+  m_titleView.setBackgroundColor(Palette::Toolbar);
+  m_preferenceView.setTextColor(Palette::ToolbarText);
+  m_preferenceView.setBackgroundColor(Palette::Toolbar);
+  m_clockView.setTextColor(Palette::ToolbarText);
+  m_clockView.setBackgroundColor(Palette::Toolbar);
+  m_examModeIconView.setImage(ImageStore::ExamIcon);
+  m_shiftAlphaLockView.refreshTheme();
+  markRectAsDirty(bounds());
+}
+
 void TitleBarView::reload() {
   refreshPreferences();
   markRectAsDirty(bounds());

@@ -1,4 +1,6 @@
 #include <escher/switch_view.h>
+#include <escher/window.h>
+#include <ion.h>
 
 const uint8_t switchMask[SwitchView::k_switchHeight][SwitchView::k_switchWidth] = {
   {0xFF, 0xFF, 0xE1, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0xE1, 0xFF, 0xFF},
@@ -31,28 +33,73 @@ const uint8_t onOffMask[SwitchView::k_onOffSize][SwitchView::k_onOffSize] = {
   {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
 };
 
-void SwitchView::drawRect(KDContext * ctx, KDRect rect) const {
-  /* Draw the view aligned on the right of the view and vertically centered
-   * The heightCenter is the coordinate of the vertical middle of the view. That
-   * way, (heightCenter-halfHeight) indicates the top of the StateView. */
+void SwitchView::drawAtProgress(KDContext * ctx, float progress) const {
   KDCoordinate width = bounds().width();
-  KDCoordinate heightCenter =  bounds().height() / 2;
+  KDCoordinate heightCenter = bounds().height() / 2;
   KDCoordinate halfHeight = k_switchHeight / 2;
   KDColor workingBuffer[k_switchWidth * k_switchHeight];
+
+  uint8_t blendAlpha = static_cast<uint8_t>(progress * 255.0f + 0.5f);
+  KDColor trackColor = KDColor::blend(Palette::Control, Palette::ControlDisabled, blendAlpha);
 
   KDRect frame(width - k_switchWidth, heightCenter - halfHeight, k_switchWidth, k_switchHeight);
   ctx->blendRectWithMask(
     frame,
-    m_state ? Palette::Control : Palette::ControlDisabled,
+    trackColor,
     reinterpret_cast<const uint8_t *>(switchMask),
     workingBuffer);
 
-
-  KDCoordinate onOffX = width - (m_state ? k_onOffSize : k_switchWidth);
+  KDCoordinate travel = k_switchWidth - k_onOffSize;
+  KDCoordinate onOffX = width - k_switchWidth + static_cast<KDCoordinate>(progress * travel + 0.5f);
   KDRect onOffFrame(onOffX, heightCenter - halfHeight, k_onOffSize, k_onOffSize);
   ctx->blendRectWithMask(
     onOffFrame,
     Palette::ListCellBackground,
     reinterpret_cast<const uint8_t *>(onOffMask),
     workingBuffer);
+}
+
+void SwitchView::setState(bool state) {
+  if (m_state != state && Window::animationsEnabled() && m_hasBeenDrawn &&
+      window() != nullptr && !bounds().isEmpty() && absoluteOrigin() == m_drawnOrigin) {
+    KDPoint absOrigin = absoluteOrigin();
+    KDRect absClip = absoluteVisibleFrame();
+    if (!absClip.isEmpty()) {
+      KDContext * ctx = KDIonContext::sharedContext();
+      KDCoordinate width = bounds().width();
+      KDCoordinate heightCenter = bounds().height() / 2;
+      KDCoordinate halfHeight = k_switchHeight / 2;
+      KDRect frame(width - k_switchWidth, heightCenter - halfHeight, k_switchWidth, k_switchHeight);
+      constexpr uint32_t k_switchDurationMs = 150;
+      uint64_t initialKeys = static_cast<uint64_t>(Ion::Keyboard::scan());
+      uint64_t startTime = Ion::Timing::millis();
+      while (true) {
+        uint64_t nowKeys = static_cast<uint64_t>(Ion::Keyboard::scan());
+        if (nowKeys == 0) {
+          initialKeys = 0;
+        } else if ((nowKeys & ~initialKeys) != 0) {
+          break;
+        }
+        uint64_t elapsed = (Ion::Timing::millis() - startTime) + 16;
+        if (elapsed >= k_switchDurationMs) {
+          break;
+        }
+        float u = 1.0f - static_cast<float>(elapsed) / static_cast<float>(k_switchDurationMs);
+        float t = 1.0f - u * u * u;
+        float progress = state ? t : (1.0f - t);
+        Ion::Display::waitForVBlank();
+        ctx->setOrigin(absOrigin);
+        ctx->setClippingRect(absClip);
+        ctx->fillRect(frame, Palette::ListCellBackgroundSelected);
+        drawAtProgress(ctx, progress);
+      }
+    }
+  }
+  ToggleableView::setState(state);
+}
+
+void SwitchView::drawRect(KDContext * ctx, KDRect rect) const {
+  m_drawnOrigin = absoluteOrigin();
+  m_hasBeenDrawn = true;
+  drawAtProgress(ctx, m_state ? 1.0f : 0.0f);
 }

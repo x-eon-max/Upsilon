@@ -4,8 +4,15 @@ ifeq ($(THEME_REPO),local)
 $(eval $(call rule_for, \
   THEME, \
   escher/palette.h, \
-  $(addprefix themes/themes/local/, $(addsuffix .json, $(THEME_NAME))), \
+  $(wildcard themes/themes/local/*.json) themes/themes_manager.py, \
   $$(PYTHON) themes/themes_manager.py $(THEME_REPO) $(THEME_NAME) $$@ $(BUILD_DIR)/, \
+  global \
+))
+$(eval $(call rule_for, \
+  THEME, \
+  escher/palette_data.cpp, \
+  $(wildcard themes/themes/local/*.json) themes/themes_manager.py, \
+  $$(PYTHON) themes/themes_manager.py $(THEME_REPO) $(THEME_NAME) $$@ $(BUILD_DIR)/ --cpp, \
   global \
 ))
 else
@@ -14,6 +21,13 @@ $(eval $(call rule_for, \
   escher/palette.h, \
   themes/themes/git/.empty-folder, \
   $$(PYTHON) themes/themes_manager.py $(THEME_REPO) $(THEME_NAME) $$@ $(BUILD_DIR)/, \
+  global \
+))
+$(eval $(call rule_for, \
+  THEME, \
+  escher/palette_data.cpp, \
+  themes/themes/git/.empty-folder, \
+  $$(PYTHON) themes/themes_manager.py $(THEME_REPO) $(THEME_NAME) $$@ $(BUILD_DIR)/ --cpp, \
   global \
 ))
 endif
@@ -55,6 +69,7 @@ escher_src += $(addprefix escher/src/,\
   input_view_controller.cpp \
   key_view.cpp \
   layout_field.cpp \
+  led_effect.cpp \
   list_view_data_source.cpp \
   message_table_cell.cpp \
   message_table_cell_with_buffer.cpp \
@@ -115,6 +130,8 @@ escher_src += $(addprefix escher/src/,\
   window.cpp \
 )
 
+escher_src += escher/palette_data.cpp
+
 tests_src += $(addprefix escher/test/,\
   clipboard.cpp \
   layout_field.cpp\
@@ -129,6 +146,15 @@ $(eval $(call rule_for, \
 ))
 
 INLINER := $(BUILD_DIR)/escher/image/inliner
+
+$(eval $(call rule_for, \
+  THEME, \
+  escher/theme_icons_data.cpp, \
+  $$(INLINER) themes/generate_icon_packs.py, \
+  $$(PYTHON) themes/generate_icon_packs.py $$(INLINER) themes/themes/local $$@, \
+  global \
+))
+escher_src += escher/theme_icons_data.cpp
 
 .PRECIOUS: $(BUILD_DIR)/%.h $(BUILD_DIR)/%.cpp
 $(eval $(call rule_for, \

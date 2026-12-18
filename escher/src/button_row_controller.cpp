@@ -1,6 +1,7 @@
 #include <escher/button_row_controller.h>
 #include <escher/container.h>
 #include <escher/palette.h>
+#include <escher/window.h>
 #include <cmath>
 
 ButtonRowDelegate::ButtonRowDelegate(ButtonRowController * header, ButtonRowController * footer) :
@@ -146,8 +147,10 @@ bool ButtonRowController::ContentView::setSelectedButton(int selectedButton) {
   if (selectedButton < -1 || selectedButton >= numberOfButtons() || selectedButton == m_selectedButton) {
     return false;
   }
+  KDRect oldRect = KDRectZero;
   if (m_selectedButton >= 0) {
     Button * button = buttonAtIndex(m_selectedButton);
+    oldRect = button->absoluteVisibleFrame();
     button->setHighlighted(false);
   }
   m_selectedButton = selectedButton;
@@ -155,6 +158,14 @@ bool ButtonRowController::ContentView::setSelectedButton(int selectedButton) {
     Button * button = buttonAtIndex(selectedButton);
     button->setHighlighted(true);
     Container::activeApp()->setFirstResponder(button);
+    if (!oldRect.isEmpty() && Window::animationsEnabled()) {
+      if (const Window * w = window()) {
+        KDRect newRect = button->absoluteVisibleFrame();
+        if (!newRect.isEmpty() && !(newRect == oldRect)) {
+          const_cast<Window *>(w)->scheduleFocusAnimation(this, oldRect, newRect);
+        }
+      }
+    }
     return true;
   }
   return false;

@@ -37,6 +37,10 @@ void AppsWindow::refreshPreferences() {
   m_titleBarView.refreshPreferences();
 }
 
+void AppsWindow::refreshTheme() {
+  m_titleBarView.refreshTheme();
+}
+
 void AppsWindow::reloadTitleBarView() {
   m_titleBarView.reload();
 }

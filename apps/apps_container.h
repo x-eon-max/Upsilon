@@ -45,6 +45,7 @@ public:
   bool updateClock();
   bool updateBatteryState();
   void refreshPreferences();
+  void requestThemeReload() { m_pendingThemeReload = true; }
   void reloadTitleBarView();
   void displayExamModePopUp(GlobalPreferences::ExamMode mode);
   void shutdownDueToLowBattery();
@@ -67,6 +68,7 @@ protected:
 private:
   Window * window() override;
   bool processEvent(Ion::Events::Event event);
+  void applyThemeReload();
   void resetShiftAlphaStatus();
   bool updateAlphaLock();
 
@@ -92,6 +94,8 @@ private:
   HardwareTest::App::Snapshot m_hardwareTestSnapshot;
   USB::App::Snapshot m_usbConnectedSnapshot;
   XNTLoop m_XNTLoop;
+  bool m_pendingThemeReload;
+  bool m_suppressNextTransition;
   #ifdef EPSILON_GETOPT
   App::Snapshot * m_startAppSnapshot;
   #endif

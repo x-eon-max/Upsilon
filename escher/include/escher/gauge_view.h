@@ -14,8 +14,11 @@ public:
   constexpr static KDCoordinate k_indicatorDiameter = 10;
 private:
   constexpr static KDCoordinate k_thickness = 2;
+  void drawLevel(KDContext * ctx, float level) const;
   float m_level;
   KDColor m_backgroundColor;
+  mutable KDPoint m_drawnOrigin;
+  mutable bool m_hasBeenDrawn;
 };
 
 #endif

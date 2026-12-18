@@ -1,4 +1,5 @@
 #include <escher/run_loop.h>
+#include <escher/led_effect.h>
 #include <kandinsky/font.h>
 #include <assert.h>
 
@@ -19,7 +20,8 @@ void RunLoop::runWhile(bool (*callback)(void * ctx), void * ctx) {
 
 bool RunLoop::step() {
   // Fetch the event, if any
-  int eventDuration = Timer::TickDuration;
+  bool ledAnimated = LedEffect::isAnimated();
+  int eventDuration = ledAnimated ? 25 : Timer::TickDuration;
   int timeout = eventDuration;
 
   Ion::Events::Event event = Ion::Events::getEvent(&timeout);
@@ -28,6 +30,10 @@ bool RunLoop::step() {
   eventDuration -= timeout;
   assert(eventDuration >= 0);
   assert(eventDuration <= Timer::TickDuration);
+
+  if (ledAnimated) {
+    LedEffect::tick();
+  }
 
   /* At this point, eventDuration contains the time it took to retrieve the
    * event. It can be zero, and is at most equal to the timeout value, Timer::

@@ -133,8 +133,13 @@ private:
 
   /* The Flash and SRAM addresses are in flash.ld. However, dfu_interface is
    * linked with dfu.ld, so we cannot access the values. */
+#ifdef DEVICE_N0120
+  constexpr static uint32_t k_sramStartAddress = 0x24000000;
+  constexpr static uint32_t k_sramEndAddress = 0x24050000;
+#else
   constexpr static uint32_t k_sramStartAddress = 0x20000000;
   constexpr static uint32_t k_sramEndAddress = 0x20040000;
+#endif
 
   // Download and upload
   bool processDownloadRequest(uint16_t wLength, uint16_t * transferBufferLength);

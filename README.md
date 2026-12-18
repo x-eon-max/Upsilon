@@ -9,6 +9,83 @@
 
 > 🇫🇷 Vous ne comprenez pas l'anglais ? Vous êtes francophone ? Regardez le [*LISEZ-MOI* français](./README.fr.md) ! 🇫🇷
 
+---
+
+## Upsilon N0120 Fork (STM32H725 / LibreCalc)
+
+This repository is a **modified fork of [Upsilon](https://github.com/UpsilonNumworks/Upsilon)** featuring a full port for the **NumWorks N0120** under the **LibreCalc** bootloader, plus major UI and math upgrades:
+
+- **Full NumWorks N0120 port** (`MODEL=n0120`, 540 MHz VOS0, dual-slot Slot A & Slot B, external apps preserved at `0x90200000`)
+- **8 runtime-switchable themes** + **5 dynamic icon packs** + **Custom Theme Creator** with **2D HSV Color Picker**
+- **Smooth Android-style UI animations** (60 fps VSync, page/app/tab/modal transitions, smooth scroll, sliding focus ring/pill)
+- **RGB LED Tools** (Solid color, Breathing, Rainbow cycle, speed & brightness, 256-step TIM3 PWM, auto-suspended in Exam Mode & Stop sleep)
+- **New `Inequalities` (`Inéquations`) app** (exact 1st/2nd degree solver + general numerical analyzer with forbidden values, visual number line & sign table, Exam Mode `Strict` compatible)
+- **Native Linux simulator** fixes (aarch64 + GCC 15 + `--screenshot` headless capture)
+
+> See the complete list of changes in **[CHANGELOG.md](./CHANGELOG.md)**.
+
+### Quick Guide (N0120): Unlock (Numhax), Build & Flash (`dfu-util`)
+
+> ⚠️ **Warning**: Unlocking your calculator and flashing custom firmware carries hardware risk, voids warranty, and may not be permitted in official exams. Always make a full backup first.
+
+#### 1. Unlock your N0120 with Numhax and install LibreCalc
+
+Stock **N0120** calculators ship with a locked bootloader. Before flashing this fork:
+
+1. **Unlock your N0120 using `Numhax`** (or a compatible N0120 exploit such as [Librehax](https://librehax.andrei1010.dev/) / [Wirehax](https://github.com/NumCrack/Wirehax)) and install the **[LibreCalc](https://github.com/NumCrack/LibreCalc)** bootloader to internal flash.
+2. Press **RESET** on the back of the calculator to enter the LibreCalc boot menu (`Boot slot A`, `Boot slot B`, `DFU`).
+3. **Recommended full external flash backup (8 MiB, while in LibreCalc DFU mode)**:
+   ```bash
+   mkdir -p ~/backup-n0120 && cd ~/backup-n0120
+   for i in $(seq 0 15); do
+     dfu-util -d 0483:a291 -a 0 -s $(printf '0x%08X' $((0x90000000 + i * 524288))):524288 -U ext_$i.bin
+   done
+   ```
+
+#### 2. Build from source
+
+Install prerequisites (Debian / Ubuntu):
+```bash
+sudo apt-get install build-essential git python3 dfu-util \
+  gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi \
+  libfreetype6-dev libpng-dev libjpeg-dev pkg-config libsdl2-dev
+```
+
+Clone this fork with submodules and build:
+```bash
+git clone --recursive https://github.com/x-eon-max/Upsilon.git Upsilon
+cd Upsilon
+
+# Build N0120 Slot A and Slot B images
+make MODEL=n0120 -j$(nproc) epsilon.A.dfu epsilon.A.bin epsilon.B.dfu epsilon.B.bin
+
+# (Optional) Build the native Linux simulator
+make PLATFORM=simulator -j$(nproc) epsilon.bin
+./output/release/simulator/linux/epsilon.bin
+```
+
+#### 3. Flash to your N0120 with `dfu-util`
+
+1. Connect the calculator via USB-C, press **RESET**, select **DFU**, and press **OK**.
+2. Verify DFU detection (`0483:a291`):
+   ```bash
+   dfu-util -l
+   ```
+3. Flash your chosen slot:
+   - **Slot A (`0x90000000` — keeps external apps at `0x90200000` intact)**:
+     ```bash
+     dfu-util -d 0483:a291 -a 0 -D output/release/device/n0120/epsilon.A.dfu
+     ```
+     *(or raw `.bin`: `dfu-util -d 0483:a291 -a 0 -s 0x90000000:leave -D output/release/device/n0120/epsilon.A.bin`)*
+   - **Slot B / Slot 2 (`0x90400000` — ideal for dual-booting alongside Slot A)**:
+     ```bash
+     dfu-util -d 0483:a291 -a 0 -D output/release/device/n0120/epsilon.B.dfu
+     ```
+     *(or raw `.bin`: `dfu-util -d 0483:a291 -a 0 -s 0x90400000:leave -D output/release/device/n0120/epsilon.B.bin`)*
+4. Once `Download done` appears, press **Back** and select **Boot slot A** or **Boot slot B**.
+
+---
+
 ## About
 
 Upsilon is a fork of Omega, an user-made OS that runs on the NumWorks calculator, which brings many features to it, but was discontinued because of a policy change from NumWorks. Upsilon is for the people who want to see a future for user-made OSes for NumWorks, even after the closure and archiving of Omega.

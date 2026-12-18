@@ -3,8 +3,10 @@
 namespace Ion {
 
 #if PLATFORM_DEVICE
-// On device, stack start address is always known. TODO : Factorize address
-static void * s_stackStart = reinterpret_cast<void *>(0x20000000 + 256*1024);
+extern "C" {
+  extern const void * _stack_start;
+}
+static void * s_stackStart = const_cast<void *>(static_cast<const void *>(&_stack_start));
 #else
 // Stack start will be defined in ion_main.
 static void * s_stackStart = nullptr;

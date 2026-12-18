@@ -1,4 +1,8 @@
 #include "global_preferences.h"
+#include <escher/palette.h>
+#include <escher/custom_theme.h>
+#include <escher/theme_icons.h>
+#include <escher/window.h>
 
 GlobalPreferences * GlobalPreferences::sharedGlobalPreferences() {
   static GlobalPreferences globalPreferences;
@@ -62,4 +66,24 @@ void GlobalPreferences::setIdleBeforeDimmingSeconds(int idleBeforeDimmingSeconds
 
 void GlobalPreferences::setBrightnessShortcut(int brightnessShortcut){
   m_brightnessShortcut = brightnessShortcut;
+}
+
+void GlobalPreferences::setThemeIndex(int themeIndex) {
+  if (themeIndex < 0 || themeIndex >= Palette::NumberOfThemes) {
+    themeIndex = 0;
+  }
+  m_themeIndex = themeIndex;
+  CustomTheme::deactivate();
+  Palette::setTheme(themeIndex);
+  ThemeIcons::applyPack(ThemeIcons::packForThemeIndex(themeIndex));
+}
+
+void GlobalPreferences::setCustomTheme() {
+  m_themeIndex = Palette::NumberOfThemes;
+  CustomTheme::apply();
+}
+
+void GlobalPreferences::setAnimations(bool animations) {
+  m_animations = animations;
+  Window::setAnimationsEnabled(animations);
 }

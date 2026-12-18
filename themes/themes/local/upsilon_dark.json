@@ -1,0 +1,150 @@
+{
+    "name": "Upsilon Dark",
+    "icons": "upsilon_light",
+    "colors": {
+        "PrimaryText": "f0f6fc",
+        "SecondaryText": "8b949e",
+        "AccentText": "58a6ff",
+        "ApproximateSignText": "8b949e",
+        "ApproximateExpressionText": "8b949e",
+        "Background": {
+            "Hard": "0d1117",
+            "Apps": "161b22",
+            "AppsSecondary": "1f2630"
+        },
+        "Toolbar": {
+            "": "4f74a1",
+            "Text": "ffffff"
+        },
+        "ExpressionInput": {
+            "Background": "21262d",
+            "Border": "30363d"
+        },
+        "Grid": {
+            "PrimaryLine": "30363d",
+            "SecondaryLine": "1c2128"
+        },
+        "Battery": {
+            "": "ffffff",
+            "InCharge": "3fb950",
+            "Low": "f85149"
+        },
+        "ScrollBar": {
+            "Foreground": "8b949e",
+            "Background": "21262d"
+        },
+        "Control": {
+            "": "58a6ff",
+            "Enabled": "79c0ff",
+            "Disabled": "484f58"
+        },
+        "Calculation": {
+            "BackgroundOdd": "161b22",
+            "BackgroundEven": "0d1117",
+            "EmptyBox": "30363d",
+            "EmptyBoxNeeded": "58a6ff",
+            "TrigoAndComplexForeground": "ff7b72"
+        },
+        "Code": {
+            "Background": "0d1117",
+            "BackgroundSelected": "21262d",
+            "Text": "f0f6fc",
+            "Comment": "8b949e",
+            "Number": "79c0ff",
+            "Keyword": "ff7b72",
+            "Operator": "d2a8ff",
+            "String": "a5d6ff",
+            "GutterViewBackground": "161b22"
+        },
+        "Probability": {
+            "Curve": "58a6ff",
+            "CellBorder": "21262d",
+            "HistogramBar": "30363d"
+        },
+        "Statistics": {
+            "Box": "58a6ff",
+            "BoxVerticalLine": "30363d",
+            "Selected": "58a6ff",
+            "NotSelected": "21262d"
+        },
+        "Graph": {
+            "Tangent": "8b949e"
+        },
+        "SubMenu": {
+            "Background": "21262d",
+            "Border": "161b22",
+            "Text": "f0f6fc"
+        },
+        "Toolbox": {
+            "HeaderBackground": "30363d",
+            "HeaderText": "f0f6fc",
+            "HeaderBorder": "30363d",
+            "Background": "0d1117"
+        },
+        "List": {
+            "CellBackground": "0d1117",
+            "CellBackgroundSelected": "26303d",
+            "CellBorder": "21262d"
+        },
+        "Button": {
+            "Background": "21262d",
+            "BackgroundSelected": "30363d",
+            "BackgroundSelectedHighContrast": "4f74a1",
+            "Border": "484f58",
+            "RowBorder": "30363d",
+            "BorderOut": "161b22",
+            "Shadow": "090c10",
+            "Text": "f0f6fc"
+        },
+        "Tab": {
+            "Background": "21262d",
+            "BackgroundSelected": "30363d",
+            "BackgroundActive": "161b22",
+            "BackgroundSelectedAndActive": "26303d",
+            "Text": "c9d1d9",
+            "TextActive": "ffffff"
+        },
+        "SubTab": {
+            "Background": "21262d",
+            "BackgroundSelected": "30363d",
+            "Text": "f0f6fc"
+        },
+        "Banner": {
+            "FirstBackground": "30363d",
+            "FirstBorder": "30363d",
+            "FirstText": "f0f6fc",
+            "FirstVariantBackground": "30363d",
+            "FirstVariantBorder": "161b22",
+            "FirstVariantText": "f0f6fc",
+            "SecondBackground": "21262d",
+            "SecondBorder": "161b22",
+            "SecondText": "f0f6fc"
+        },
+        "Home": {
+            "Background": "0d1117",
+            "CellBackground": "0d1117",
+            "CellBackgroundActive": "4f74a1",
+            "CellText": "f0f6fc",
+            "CellTextActive": "ffffff",
+            "CellTextExternal": "58a6ff",
+            "CellTextExternalActive": "ffffff"
+        },
+        "Atom": {
+            "Unknown": "2c2c39",
+            "Text": "ffffff",
+            "AlkaliMetal": "b15a3b",
+            "AlkaliEarthMetal": "d65d3b",
+            "Lanthanide": "2d7a47",
+            "Actinide": "225e36",
+            "TransitionMetal": "3b6ea5",
+            "PostTransitionMetal": "8c3b3b",
+            "Metalloid": "b88a28",
+            "Halogen": "4f81bd",
+            "ReactiveNonmetal": "c97a2b",
+            "NobleGas": "348989",
+            "TableLines": "30363d",
+            "Highlight": "ffffff",
+            "Background": "161b22"
+        }
+    }
+}

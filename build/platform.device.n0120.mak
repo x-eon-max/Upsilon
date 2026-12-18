@@ -1,0 +1,3 @@
+TOOLCHAIN ?= arm-gcc-m7f
+ION_KEYBOARD_LAYOUT = layout_B3
+PCB_LATEST = 425 # N0120 PCB revision 4.25

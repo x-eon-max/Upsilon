@@ -7,7 +7,7 @@ class ToggleableView : public TransparentView {
 public:
   ToggleableView() : m_state(true) {}
   bool state() { return m_state; }
-  void setState(bool state);
+  virtual void setState(bool state);
 protected:
   bool m_state;
 };

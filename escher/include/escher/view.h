@@ -52,6 +52,9 @@ public:
 
   KDRect bounds() const;
   View * subview(int index);
+  virtual const Window * window() const;
+  KDPoint absoluteOrigin() const;
+  KDRect absoluteVisibleFrame() const;
 
   virtual KDSize minimalSizeForOptimalDisplay() const { return KDSizeZero; }
 
@@ -78,10 +81,17 @@ private:
   virtual int numberOfSubviews() const { return 0; }
   virtual View * subviewAtIndex(int index) { return nullptr; }
   virtual void layoutSubviews(bool force = false) {}
-  virtual const Window * window() const;
   KDRect redraw(KDRect rect, KDRect forceRedrawRect = KDRectZero);
-  KDPoint absoluteOrigin() const;
-  KDRect absoluteVisibleFrame() const;
+
+  static void setRenderTransform(KDCoordinate offsetX, KDCoordinate offsetY, KDRect clipRect);
+  static void clearRenderTransform();
+  static KDCoordinate s_renderOffsetX;
+  static KDCoordinate s_renderOffsetY;
+  static KDCoordinate s_renderClipX;
+  static KDCoordinate s_renderClipY;
+  static KDCoordinate s_renderClipW;
+  static KDCoordinate s_renderClipH;
+  static bool s_hasRenderClip;
 
   /* At destruction, subviews aren't notified that their own pointer
    * 'm_superview' is outdated. This is not an issue since all view hierarchy

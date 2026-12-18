@@ -2,6 +2,7 @@
 #include <escher/container.h>
 #include <escher/clipboard.h>
 #include <escher/metric.h>
+#include <escher/window.h>
 #include <assert.h>
 
 SelectableTableView::SelectableTableView(Responder * parentResponder, TableViewDataSource * dataSource, SelectableTableViewDataSource * selectionDataSource, SelectableTableViewDelegate * delegate) :
@@ -82,6 +83,19 @@ bool SelectableTableView::selectCellAtLocation(int i, int j, bool setFirstRespon
   if (j < 0 || j >= dataSource()->numberOfRows()) {
     return false;
   }
+  bool canAnimate = !withinTemporarySelection &&
+    Window::animationsEnabled() &&
+    Ion::Events::repetitionFactor() <= 1 &&
+    window() != nullptr &&
+    !bounds().isEmpty();
+  KDPoint oldOffset = contentOffset();
+  KDRect oldCellRect = KDRectZero;
+  if (canAnimate) {
+    HighlightCell * prevCell = selectedCell();
+    if (prevCell != nullptr) {
+      oldCellRect = prevCell->absoluteVisibleFrame();
+    }
+  }
   unhighlightSelectedCell();
   int previousX = selectedColumn();
   int previousY = selectedRow();
@@ -121,6 +135,24 @@ bool SelectableTableView::selectCellAtLocation(int i, int j, bool setFirstRespon
   cell = selectedCell();
   if (cell) {
     cell->setHighlighted(true);
+  }
+
+  if (canAnimate && (selectedColumn() != previousX || selectedRow() != previousY)) {
+    const Window * w = window();
+    if (w != nullptr) {
+      KDPoint newOffset = contentOffset();
+      KDCoordinate deltaX = newOffset.x() - oldOffset.x();
+      KDCoordinate deltaY = newOffset.y() - oldOffset.y();
+      int absDelta = (deltaX < 0 ? -deltaX : deltaX) + (deltaY < 0 ? -deltaY : deltaY);
+      if (absDelta > 0 && absDelta <= 240) {
+        const_cast<Window *>(w)->scheduleScrollAnimation(this, deltaX, deltaY);
+      } else if (cell != nullptr && !oldCellRect.isEmpty()) {
+        KDRect newCellRect = cell->absoluteVisibleFrame();
+        if (!newCellRect.isEmpty() && !(newCellRect == oldCellRect)) {
+          const_cast<Window *>(w)->scheduleFocusAnimation(this, oldCellRect, newCellRect);
+        }
+      }
+    }
   }
   return true;
 }

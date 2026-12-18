@@ -14,14 +14,14 @@ extern "C" {
 
 namespace Code {
 
-constexpr KDColor CommentColor = Palette::CodeComment;
-constexpr KDColor NumberColor =  Palette::CodeNumber;
-constexpr KDColor KeywordColor = Palette::CodeKeyword;
+static inline KDColor CommentColor() { return Palette::CodeComment; }
+static inline KDColor NumberColor() { return Palette::CodeNumber; }
+static inline KDColor KeywordColor() { return Palette::CodeKeyword; }
 // constexpr KDColor BuiltinColor = KDColor::RGB24(0x0086B3);
-constexpr KDColor OperatorColor = Palette::CodeOperator;
-constexpr KDColor StringColor = Palette::CodeString;
-constexpr KDColor BackgroundColor = Palette::CodeBackground;
-constexpr KDColor HighlightColor = Palette::CodeBackgroundSelected;
+static inline KDColor OperatorColor() { return Palette::CodeOperator; }
+static inline KDColor StringColor() { return Palette::CodeString; }
+static inline KDColor BackgroundColor() { return Palette::CodeBackground; }
+static inline KDColor HighlightColor() { return Palette::CodeBackgroundSelected; }
 constexpr KDColor AutocompleteColor = KDColor::RGB24(0xC6C6C6); // TODO Palette change
 
 bool isItalic(mp_token_kind_t tokenKind) {
@@ -39,10 +39,10 @@ static inline KDColor TokenColor(mp_token_kind_t tokenKind) {
     return Palette::CodeText;
   }
   if (tokenKind == MP_TOKEN_STRING) {
-    return StringColor;
+    return StringColor();
   }
   if (tokenKind == MP_TOKEN_INTEGER || tokenKind == MP_TOKEN_FLOAT_OR_IMAG) {
-    return NumberColor;
+    return NumberColor();
   }
   static_assert(MP_TOKEN_ELLIPSIS + 1 == MP_TOKEN_KW_FALSE
       && MP_TOKEN_KW_FALSE      + 1 == MP_TOKEN_KW_NONE
@@ -83,7 +83,7 @@ static inline KDColor TokenColor(mp_token_kind_t tokenKind) {
       && MP_TOKEN_OP_ASSIGN     + 1 == MP_TOKEN_OP_TILDE,
     "MP_TOKEN order changed, so Code::PythonTextArea::TokenColor might need to change too.");
   if (tokenKind >= MP_TOKEN_KW_FALSE && tokenKind <= MP_TOKEN_KW_YIELD) {
-    return KeywordColor;
+    return KeywordColor();
   }
   static_assert(MP_TOKEN_OP_TILDE       + 1 == MP_TOKEN_OP_LESS
       && MP_TOKEN_OP_LESS               + 1 == MP_TOKEN_OP_MORE
@@ -136,7 +136,7 @@ static inline KDColor TokenColor(mp_token_kind_t tokenKind) {
       || tokenKind == MP_TOKEN_DEL_MINUS_MORE
       || tokenKind == MP_TOKEN_OP_ASSIGN)
   {
-    return OperatorColor;
+    return OperatorColor();
   }
   return Palette::CodeText;
 }
@@ -231,7 +231,7 @@ void PythonTextArea::ContentView::unloadSyntaxHighlighter() {
 }
 
 void PythonTextArea::ContentView::clearRect(KDContext * ctx, KDRect rect) const {
-  ctx->fillRect(rect, BackgroundColor);
+  ctx->fillRect(rect, BackgroundColor());
 }
 
 #define LOG_DRAWING 0
@@ -261,11 +261,11 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
         fromColumn,
         spacesStart,
         std::min(text + byteLength, firstNonSpace) - spacesStart,
-        StringColor,
-        BackgroundColor,
+        StringColor(),
+        BackgroundColor(),
         selectionStart,
         selectionEnd,
-        HighlightColor,
+        HighlightColor(),
         false);
   }
   if (UTF8Helper::CodePointIs(firstNonSpace, UCodePointNull)) {
@@ -295,11 +295,11 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
             UTF8Helper::GlyphOffsetAtCodePoint(text, tokenEnd),
             tokenEnd,
             std::min(text + byteLength, tokenFrom) - tokenEnd,
-            StringColor,
-            BackgroundColor,
+            StringColor(),
+            BackgroundColor(),
             selectionStart,
             selectionEnd,
-            HighlightColor,
+            HighlightColor(),
             false);
       }
       tokenLength = TokenLength(lex, tokenFrom);
@@ -315,10 +315,10 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
         tokenFrom,
         tokenLength,
         color,
-        BackgroundColor,
+        BackgroundColor(),
         selectionStart,
         selectionEnd,
-        HighlightColor,
+        HighlightColor(),
         italic
       );
 
@@ -328,7 +328,7 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
 
     tokenFrom += tokenLength;
 
-    KDColor color = CommentColor;
+    KDColor color = CommentColor();
     if (!GlobalPreferences::sharedGlobalPreferences()->syntaxhighlighting()) {
       color = Palette::CodeText;
     }
@@ -340,10 +340,10 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
           tokenFrom,
           text + byteLength - tokenFrom,
           color,
-          BackgroundColor,
+          BackgroundColor(),
           selectionStart,
           selectionEnd,
-          HighlightColor,
+          HighlightColor(),
           true);
     }
 
@@ -361,10 +361,10 @@ void PythonTextArea::ContentView::drawLine(KDContext * ctx, int line, const char
         autocompleteStart,
         std::min(text + byteLength, m_autocompletionEnd) - autocompleteStart,
         AutocompleteColor,
-        BackgroundColor,
+        BackgroundColor(),
         nullptr,
         nullptr,
-        HighlightColor,
+        HighlightColor(),
         false);
   }
 }

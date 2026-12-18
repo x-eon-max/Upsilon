@@ -3,6 +3,30 @@ extern "C" {
 }
 #include <escher/view.h>
 
+KDCoordinate View::s_renderOffsetX = 0;
+KDCoordinate View::s_renderOffsetY = 0;
+KDCoordinate View::s_renderClipX = 0;
+KDCoordinate View::s_renderClipY = 0;
+KDCoordinate View::s_renderClipW = 0;
+KDCoordinate View::s_renderClipH = 0;
+bool View::s_hasRenderClip = false;
+
+void View::setRenderTransform(KDCoordinate offsetX, KDCoordinate offsetY, KDRect clipRect) {
+  s_renderOffsetX = offsetX;
+  s_renderOffsetY = offsetY;
+  s_renderClipX = clipRect.x();
+  s_renderClipY = clipRect.y();
+  s_renderClipW = clipRect.width();
+  s_renderClipH = clipRect.height();
+  s_hasRenderClip = true;
+}
+
+void View::clearRenderTransform() {
+  s_renderOffsetX = 0;
+  s_renderOffsetY = 0;
+  s_hasRenderClip = false;
+}
+
 const Window * View::window() const {
   if (m_superview == nullptr) {
     return nullptr;
@@ -42,13 +66,19 @@ KDRect View::redraw(KDRect rect, KDRect forceRedrawRect) {
 
   // This redraws the rectNeedingRedraw calling drawRect.
   if (!rectNeedingRedraw.isEmpty()) {
-    KDPoint absOrigin = absoluteOrigin();
+    KDPoint renderOffset(s_renderOffsetX, s_renderOffsetY);
+    KDPoint absOrigin = absoluteOrigin().translatedBy(renderOffset);
     KDRect absRect = rectNeedingRedraw.translatedBy(absOrigin);
-    KDRect absClippingRect = absoluteVisibleFrame().intersectedWith(absRect);
-    KDContext * ctx = KDIonContext::sharedContext();
-    ctx->setOrigin(absOrigin);
-    ctx->setClippingRect(absClippingRect);
-    this->drawRect(ctx, rectNeedingRedraw);
+    KDRect absClippingRect = absoluteVisibleFrame().translatedBy(renderOffset).intersectedWith(absRect);
+    if (s_hasRenderClip) {
+      absClippingRect = absClippingRect.intersectedWith(KDRect(s_renderClipX, s_renderClipY, s_renderClipW, s_renderClipH));
+    }
+    if (!absClippingRect.isEmpty()) {
+      KDContext * ctx = KDIonContext::sharedContext();
+      ctx->setOrigin(absOrigin);
+      ctx->setClippingRect(absClippingRect);
+      this->drawRect(ctx, rectNeedingRedraw);
+    }
   }
   // This initializes the area that has been redrawn.
   KDRect redrawnArea = rectNeedingRedraw;
@@ -77,7 +107,9 @@ KDRect View::redraw(KDRect rect, KDRect forceRedrawRect) {
     redrawnArea = redrawnArea.unionedWith(subviewRedrawnArea.translatedBy(subview->m_frame.origin()));
   }
   // Eventually, mark that we don't need to be redrawn
-  m_dirtyRect = KDRectZero;
+  if (!s_hasRenderClip) {
+    m_dirtyRect = KDRectZero;
+  }
 
   // The function returns the total area that have been redrawn.
   return redrawnArea;

@@ -4,6 +4,7 @@ extern "C" {
 #include <escher/stack_view_controller.h>
 #include <escher/container.h>
 #include <escher/metric.h>
+#include <escher/window.h>
 
 StackViewController::ControllerView::ControllerView() :
   View(),
@@ -115,6 +116,9 @@ void StackViewController::push(ViewController * vc, KDColor textColor, KDColor b
   if (m_numberOfChildren > 1) {
     m_childrenFrame[m_numberOfChildren-2].viewController()->viewDidDisappear();
   }
+  if (const Window * w = m_view.window()) {
+    const_cast<Window *>(w)->scheduleTransition(vc->view(), Window::Transition::SlideLeft);
+  }
 }
 
 void StackViewController::pop() {
@@ -127,6 +131,12 @@ void StackViewController::pop() {
   setupActiveViewController();
   vc->setParentResponder(nullptr);
   vc->viewDidDisappear();
+  if (const Window * w = m_view.window()) {
+    ViewController * newTop = topViewController();
+    if (newTop != nullptr) {
+      const_cast<Window *>(w)->scheduleTransition(newTop->view(), Window::Transition::SlideRight);
+    }
+  }
 }
 
 void StackViewController::pushModel(Frame frame) {
@@ -179,6 +189,9 @@ void StackViewController::viewWillAppear() {
 }
 
 void StackViewController::viewDidDisappear() {
+  if (const Window * w = m_view.window()) {
+    const_cast<Window *>(w)->cancelTransition();
+  }
   ViewController * vc = topViewController();
   if (m_numberOfChildren > 0 && vc) {
     vc->viewDidDisappear();

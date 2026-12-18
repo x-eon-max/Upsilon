@@ -17,21 +17,19 @@ using namespace Shared;
 
 namespace Solver {
 
-constexpr KDColor SolutionsController::ContentView::k_backgroundColor;
-
 SolutionsController::ContentView::ContentView(SolutionsController * controller) :
-  m_warningMessageView0(KDFont::SmallFont, I18n::Message::Default, 0.5f, 0.5f, KDColorBlack, k_backgroundColor),
-  m_warningMessageView1(KDFont::SmallFont, I18n::Message::Default, 0.5f, 0.5f, KDColorBlack, k_backgroundColor),
+  m_warningMessageView0(KDFont::SmallFont, I18n::Message::Default, 0.5f, 0.5f, KDColorBlack, backgroundColor()),
+  m_warningMessageView1(KDFont::SmallFont, I18n::Message::Default, 0.5f, 0.5f, KDColorBlack, backgroundColor()),
   m_selectableTableView(controller, controller, controller, controller),
   m_displayWarningMoreSolutions(false)
 {
-  m_selectableTableView.setBackgroundColor(k_backgroundColor);
+  m_selectableTableView.setBackgroundColor(backgroundColor());
   m_selectableTableView.setVerticalCellOverlap(0);
 }
 
 void SolutionsController::ContentView::drawRect(KDContext * ctx, KDRect rect) const {
   if (m_displayWarningMoreSolutions) {
-    ctx->fillRect(KDRect(0, 0, bounds().width(), k_topMargin), k_backgroundColor);
+    ctx->fillRect(KDRect(0, 0, bounds().width(), k_topMargin), backgroundColor());
   }
 }
 

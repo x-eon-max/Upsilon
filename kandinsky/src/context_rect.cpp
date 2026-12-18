@@ -64,6 +64,9 @@ void KDContext::fillRectWithPixels(KDRect rect, const KDColor * pixels, KDColor 
 // TODO: should we avoid pullRect by giving a 'memory' working buffer?
 void KDContext::blendRectWithMask(KDRect rect, KDColor color, const uint8_t * mask, KDColor * workingBuffer) {
   KDRect absoluteRect = absoluteFillRect(rect);
+  if (absoluteRect.isEmpty()) {
+    return;
+  }
 
   /* Caution:
    * The absoluteRect may have a SMALLER size than the original rect because it

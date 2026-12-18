@@ -28,8 +28,12 @@ static const MP_DEFINE_STR_OBJ(modos_uname_info_nodename_obj, "");
 static const MP_DEFINE_STR_OBJ(modos_uname_info_release_obj, "O" MP_STRINGIFY(OMEGA_VERSION) "E-" MP_STRINGIFY(EPSILON_VERSION) "U-" MP_STRINGIFY(UPSILON_VERSION));
 static const MP_DEFINE_STR_OBJ(modos_uname_info_version_obj, MICROPY_VERSION_STRING);
 
-#if defined(DEVICE_N0110)
+#if defined(DEVICE_N0120)
+static const MP_DEFINE_STR_OBJ(modos_uname_info_machine_obj, "NumWorks N0120");
+#elif defined(DEVICE_N0110)
 static const MP_DEFINE_STR_OBJ(modos_uname_info_machine_obj, "NumWorks N0110");
+#elif defined(DEVICE_N0115)
+static const MP_DEFINE_STR_OBJ(modos_uname_info_machine_obj, "NumWorks N0115");
 #elif defined(DEVICE_N0100)
 static const MP_DEFINE_STR_OBJ(modos_uname_info_machine_obj, "NumWorks N0100");
 #else

@@ -15,17 +15,15 @@ static constexpr I18n::Message sUSBConnectedMessages[] = {
   I18n::Message::ConnectedMessage6
 };
 
-static constexpr KDColor sUSBConnectedFGColors[] = {
-  Palette::PrimaryText,
-  Palette::PrimaryText,
-  Palette::PrimaryText,
-  Palette::AccentText,
-  KDColorWhite,
-  Palette::PrimaryText,
-  Palette::PrimaryText,
-  Palette::PrimaryText,
-  Palette::PrimaryText,
-  Palette::AccentText};
+static KDColor usbConnectedFGColor(uint8_t index) {
+  if (index == 3 || index == 9) {
+    return Palette::AccentText;
+  }
+  if (index == 4) {
+    return Palette::BackgroundHard;
+  }
+  return Palette::PrimaryText;
+}
 
 USBConnectedController::USBConnectedController() : 
   ViewController(nullptr)
@@ -37,7 +35,7 @@ USBConnectedController::ContentView::ContentView() {
   for (uint8_t i = 0; i < k_numberOfUSBMessages; i++) {
     m_messageTextViews[i].setFont(i == 0 ? KDFont::LargeFont : KDFont::SmallFont);
     m_messageTextViews[i].setAlignment(0.5f, 0.5f);
-    m_messageTextViews[i].setTextColor(sUSBConnectedFGColors[i]);
+    m_messageTextViews[i].setTextColor(usbConnectedFGColor(i));
     m_messageTextViews[i].setBackgroundColor(Palette::BackgroundHard);
     m_messageTextViews[i].setText(I18n::translate(sUSBConnectedMessages[i]));
   }
